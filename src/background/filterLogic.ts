@@ -11,9 +11,9 @@
  */
 export function shouldProcessRequest(
   origin: string,
-  prefs: { globalMonitoringEnabled: boolean; disabledSites: string[] },
+  prefs: { globalMonitoringEnabled: boolean; disabledSites: string[]; autoCapture?: boolean },
 ): boolean {
-  if (!prefs.globalMonitoringEnabled) return false;
+  if (!prefs.globalMonitoringEnabled || prefs.autoCapture === false) return false;
   if (prefs.disabledSites.includes(origin)) return false;
   return true;
 }

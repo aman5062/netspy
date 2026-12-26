@@ -10,6 +10,7 @@ export interface SiteSafety {
   piiFindings: number;
   flags: string[];
   https: boolean;
+  shield: boolean;
 }
 
 const SUSPICIOUS_TLDS = new Set(['tk', 'ml', 'ga', 'cf', 'gq', 'zip', 'mov', 'top', 'click', 'country', 'kim', 'work']);
@@ -61,15 +62,15 @@ export function uniqueFindings(records: RequestRecord[]): PIIFinding[] {
   return [...seen.values()];
 }
 
-export function assessSite(origin: string, records: RequestRecord[], links: string[] = []): SiteSafety {
+export function assessSite(origin: string, records: RequestRecord[], links: string[] = [], shield = true): SiteSafety {
   const findings = uniqueFindings(records);
   const score = computeRiskScore(findings);
-  const flags = findSiteFlags(origin, links);
+  const flags = shield ? findSiteFlags(origin, links) : [];
 
   let verdict: Verdict = 'safe';
   if (score >= 50) verdict = 'dangerous';
   else if (score >= 20 || flags.length > 0) verdict = 'suspicious';
   else if (records.length === 0) verdict = 'no data';
 
-  return { verdict, score, piiFindings: findings.length, flags, https: origin.startsWith('https:') };
+  return { verdict, score, piiFindings: findings.length, flags, https: origin.startsWith('https:'), shield };
 }

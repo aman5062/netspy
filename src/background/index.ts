@@ -5,6 +5,7 @@ import { detectPII } from '../piiDetector';
 import { computeRiskScore } from '../riskScorer';
 import { saveRecord, pruneOldRecords, getRecordsByOrigin, getAllOriginSummaries, deleteRecordsByOrigin } from '../storage';
 import { getPreferences, updateSiteRiskScore } from '../preferences';
+import { alertIfCritical } from './alerts';
 import { shouldProcessRequest } from './filterLogic';
 import type { CapturedRequest, Header, RequestRecord } from '../types';
 
@@ -191,7 +192,7 @@ function onCompleted(details: chrome.webRequest.OnCompletedDetails): void {
       if (!shouldProcessRequest(origin, prefs)) return;
 
       // Analysis (Generic PII / Risk calculation)
-      const piiFindings = detectPII(captured.requestBody ?? '', captured.requestHeaders);
+      const piiFindings = prefs.detectPII ? detectPII(captured.requestBody ?? '', captured.requestHeaders) : [];
       const riskContribution = computeRiskScore(piiFindings);
 
       const record: RequestRecord = {
@@ -219,6 +220,8 @@ function onCompleted(details: chrome.webRequest.OnCompletedDetails): void {
 
       // Update site risk score
       await updateSiteRiskScore(origin, riskContribution);
+
+      alertIfCritical(origin, piiFindings, prefs);
 
       // Notify popup/dashboard
       chrome.runtime.sendMessage({ type: 'NEW_REQUEST', record }).catch(() => {});

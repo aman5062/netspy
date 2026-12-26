@@ -3,7 +3,7 @@ import 'react';
 import type { SiteSafety } from '../siteSafety';
 
 export const SafetyTab = ({ safety }: { safety: SiteSafety }) => {
-  const { verdict, score, piiFindings, flags, https } = safety;
+  const { verdict, score, piiFindings, flags, https, shield } = safety;
   const getVerdictColor = (v: string) => {
     switch(v) {
       case 'safe': return '#10b981';
@@ -55,7 +55,7 @@ export const SafetyTab = ({ safety }: { safety: SiteSafety }) => {
              </div>
              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Phishing signs</span>
-               <span style={{ color: flags.length > 0 ? '#f59e0b' : '#10b981', fontWeight: 800, fontSize: '10px' }}>{flags.length > 0 ? 'FOUND' : 'NONE FOUND'}</span>
+               <span style={{ color: flags.length > 0 ? '#f59e0b' : '#10b981', fontWeight: 800, fontSize: '10px' }}>{!shield ? 'CHECK OFF' : flags.length > 0 ? 'FOUND' : 'NONE FOUND'}</span>
              </div>
           </div>
         </div>
@@ -64,7 +64,7 @@ export const SafetyTab = ({ safety }: { safety: SiteSafety }) => {
         <div className="glass-card" style={{ padding: '16px' }}>
            <h3 style={{ marginBottom: '8px', fontSize: '13px' }}>System Flags</h3>
            {flags.length === 0 ? (
-             <div style={{ color: 'var(--text-muted)', fontSize: '11px' }}>No active security flags detected.</div>
+             <div style={{ color: 'var(--text-muted)', fontSize: '11px' }}>{shield ? 'No active security flags detected.' : 'Shield Protection is off in Settings.'}</div>
            ) : (
              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {flags.map((f, i) => (

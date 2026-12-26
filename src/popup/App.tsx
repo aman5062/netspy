@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { RequestRecord, Preferences } from '../types';
+import type { RequestRecord } from '../types';
 import { getRecordsByOrigin } from '../storage';
-import { getPreferences } from '../preferences';
+import { usePreferences } from '../hooks/usePreferences';
 import { getTargetTab } from '../targetTab';
 
 // New Components
@@ -15,7 +15,7 @@ import { SettingsTab } from '../components/SettingsTab';
 export default function App() {
   const [activeTab, setActiveTab] = useState('network');
   const [records, setRecords] = useState<RequestRecord[]>([]);
-  const [, setPrefs] = useState<Preferences | null>(null);
+  const prefs = usePreferences();
   const [selectedRecord, setSelectedRecord] = useState<RequestRecord | null>(null);
   const [prefill, setPrefill] = useState<RequestRecord | null>(null);
   const [origin, setOrigin] = useState<string>('');
@@ -36,8 +36,6 @@ export default function App() {
           const recs = await getRecordsByOrigin(u.origin);
           setRecords(recs);
         }
-        const p = await getPreferences();
-        setPrefs(p);
       } catch (e) {
         console.error('Initialization error:', e);
       }
@@ -75,7 +73,7 @@ export default function App() {
       )}
       
       {activeTab === 'safety' && (
-        <PageSafetyTab origin={origin} records={records} />
+        <PageSafetyTab origin={origin} records={records} shield={prefs.enableShield} />
       )}
 
       {activeTab === 'resources' && (

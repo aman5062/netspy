@@ -21,7 +21,7 @@ export const PageHealthTab = ({ origin }: { origin: string }) => {
   return data ? <HealthTab metrics={data} /> : <Notice loading={loading} />;
 };
 
-export const PageSafetyTab = ({ origin, records }: { origin: string; records: RequestRecord[] }) => {
+export const PageSafetyTab = ({ origin, records, shield }: { origin: string; records: RequestRecord[]; shield: boolean }) => {
   const { data: links } = usePageData<string[]>('GET_PAGE_LINKS', origin);
-  return <SafetyTab safety={assessSite(origin, records, links ?? [])} />;
+  return <SafetyTab safety={assessSite(origin, records, links ?? [], shield)} />;
 };

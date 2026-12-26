@@ -16,6 +16,7 @@ A Manifest V3 browser extension for developers and privacy-conscious users. It r
 - **Page health**: DOM size and depth, images without alt text and buttons without a name
 - **API tester**: replay a captured request, edit it and see the response and timing
 - **Dashboard**: the same tools for a site in a full-size tab
+- **Settings**: turn recording, PII detection, phishing checks and desktop alerts on or off, or delete everything captured
 
 ## Tech Stack
 
@@ -28,10 +29,7 @@ A Manifest V3 browser extension for developers and privacy-conscious users. It r
 
 ## Status
 
-Early version (0.1.0). Known gaps:
-
-- The switches in the Settings tab are saved but don't change behaviour yet.
-- JSON, CSV and PDF export is written and tested, but has no button in the interface yet.
+Early version (0.1.0). JSON, CSV and PDF export is written and tested, but has no button in the interface yet.
 
 ## Getting Started
 
@@ -111,6 +109,7 @@ vite.config.ts
 | `tabs` | Get current tab URL for popup |
 | `downloads` | Reserved for report downloads |
 | `alarms` | Daily retention pruning |
+| `notifications` | Optional: requested only if you turn on desktop alerts |
 | `<all_urls>` | Monitor requests from any site |
 
 ## Privacy

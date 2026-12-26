@@ -89,7 +89,6 @@ export interface Preferences {
   enableShield: boolean;
   detectPII: boolean;
   showNotifications: boolean;
-  darkMode: boolean;
 }
 
 export type SiteRiskScore = Record<string, number>;

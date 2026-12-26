@@ -7,14 +7,13 @@ import type { Preferences, SiteRiskScore } from './types';
 const PREFS_KEY = 'preferences';
 const RISK_SCORES_KEY = 'siteRiskScores';
 
-const DEFAULT_PREFERENCES: Preferences = {
+export const DEFAULT_PREFERENCES: Preferences = {
   globalMonitoringEnabled: true,
   disabledSites: [],
   autoCapture: true,
   enableShield: true,
   detectPII: true,
   showNotifications: false,
-  darkMode: true,
 };
 
 // In-memory fallback store (used when chrome.storage.local is unavailable)
@@ -87,4 +86,9 @@ export async function updateSiteRiskScore(origin: string, score: number): Promis
       resolve();
     });
   });
+}
+
+export async function clearSiteRiskScores(): Promise<void> {
+  inMemoryRiskScores = {};
+  if (isStorageAvailable()) await chrome.storage.local.remove(RISK_SCORES_KEY);
 }

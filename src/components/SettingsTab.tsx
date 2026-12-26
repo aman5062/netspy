@@ -1,21 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useModal } from '../context/ModalContext';
-import { getPreferences, savePreferences } from '../preferences';
+import { clearSiteRiskScores, DEFAULT_PREFERENCES, getPreferences, savePreferences } from '../preferences';
+import { deleteAllRecords } from '../storage';
 import type { Preferences } from '../types';
-
-const DEFAULT_PREFS: Preferences = {
-  globalMonitoringEnabled: true,
-  disabledSites: [],
-  autoCapture: true,
-  enableShield: true,
-  detectPII: true,
-  showNotifications: false,
-  darkMode: true,
-};
 
 export const SettingsTab = () => {
   const { popConfirm, popAlert } = useModal();
-  const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFS);
+  const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFERENCES);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -27,17 +18,29 @@ export const SettingsTab = () => {
     load();
   }, []);
 
-  const toggle = (field: keyof Preferences) => {
-    if (typeof prefs[field] === 'boolean') {
-        const next = { ...prefs, [field]: !prefs[field] };
-        setPrefs(next as any);
-        savePreferences(next as any); // Save on toggle for best UX
+  const update = async (next: Preferences) => {
+    setPrefs(next);
+    await savePreferences(next);
+  };
+
+  const toggle = async (field: keyof Preferences) => {
+    if (typeof prefs[field] !== 'boolean') return;
+    const next: Preferences = { ...prefs, [field]: !prefs[field] };
+    // Ask first: Chrome only shows the prompt while handling the click.
+    const permission =
+      field === 'showNotifications' && next.showNotifications
+        ? chrome.permissions.request({ permissions: ['notifications'] })
+        : Promise.resolve(true);
+    await update(next);
+    if (!(await permission.catch(() => false))) {
+      await update(prefs);
+      popAlert('Alerts are off', 'Chrome needs your permission to show desktop alerts.');
     }
   };
 
   const handleSave = async () => {
     await savePreferences(prefs);
-    popAlert('Saved', 'Your preferences have been updated and synced.');
+    popAlert('Saved', 'Your preferences have been updated.');
   };
 
   const handleReset = () => {
@@ -47,8 +50,9 @@ export const SettingsTab = () => {
       type: 'danger',
       confirmLabel: 'Reset Everything',
       onConfirm: async () => {
-        await savePreferences(DEFAULT_PREFS);
-        setPrefs(DEFAULT_PREFS);
+        await update(DEFAULT_PREFERENCES);
+        await deleteAllRecords();
+        await clearSiteRiskScores();
         popAlert('Success', 'Extension data has been purged successfully.');
       }
     }); 
@@ -59,11 +63,10 @@ export const SettingsTab = () => {
   }
 
   const menuItems = [
-    { id: 'autoCapture', label: 'Auto-capture Network', desc: 'Automatically store network requests for analysis.', icon: '🛰️' },
-    { id: 'enableShield', label: 'Shield Protection', desc: 'Enable phishing and suspicious TLD detection.', icon: '🛡️' },
-    { id: 'detectPII', label: 'PII Detection', desc: 'Alert when personal information is found in requests.', icon: '🔍' },
-    { id: 'showNotifications', label: 'Push Notifications', desc: 'Show desktop alerts for critical security flags.', icon: '🔔' },
-    { id: 'darkMode', label: 'Dark Mode (Always On)', desc: 'Professional dark theme for the best developer experience.', icon: '🌙' },
+    { id: 'autoCapture', label: 'Auto-capture Network', desc: 'Record network requests. Turn off to stop recording.', icon: '🛰️' },
+    { id: 'enableShield', label: 'Shield Protection', desc: 'Check sites and links for signs of phishing.', icon: '🛡️' },
+    { id: 'detectPII', label: 'PII Detection', desc: 'Look for personal data in new requests.', icon: '🔍' },
+    { id: 'showNotifications', label: 'Desktop Alerts', desc: 'Alert when critical personal data is found in a request.', icon: '🔔' },
   ];
 
   return (
