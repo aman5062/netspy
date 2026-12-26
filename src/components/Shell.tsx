@@ -30,7 +30,7 @@ const ShellInner = ({ children, activeTab, setActiveTab }: { children: React.Rea
       const data = await chrome.tabs.captureVisibleTab();
       const link = document.createElement('a');
       link.href = data;
-      link.download = `devsphere-snap-${Date.now()}.png`;
+      link.download = `netspy-snap-${Date.now()}.png`;
       link.click();
     } catch (e) {
       console.error("Failed to capture snapshot:", e);

@@ -1,4 +1,5 @@
 import 'react';
+import { openDashboard } from '../targetTab';
 
 interface NavItemProps {
   label: string;
@@ -72,7 +73,7 @@ export const HeaderNav = ({ activeTab, setActiveTab }: { activeTab: string, setA
       zIndex: 1000,
     }}>
       <div 
-        onClick={() => window.open(chrome.runtime.getURL('dashboard.html'), '_blank')}
+        onClick={openDashboard}
         title="Open Dashboard"
         style={{ 
           width: '32px', height: '32px', borderRadius: '8px', 
@@ -102,7 +103,7 @@ export const HeaderNav = ({ activeTab, setActiveTab }: { activeTab: string, setA
       </div>
 
       <button 
-        onClick={() => window.open(chrome.runtime.getURL('dashboard.html'), '_blank')}
+        onClick={openDashboard}
         title="Open Full Dashboard"
         style={{
           background: 'rgba(255,255,255,0.05)',

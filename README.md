@@ -3,19 +3,19 @@
 [![CI](https://github.com/aman5062/netspy/actions/workflows/ci.yml/badge.svg)](https://github.com/aman5062/netspy/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A Manifest V3 browser extension for developers and privacy-conscious users. Intercepts all HTTP requests, detects PII in payloads, scores site risk, and provides a full developer toolkit — all client-side, no external backend.
+A Manifest V3 browser extension for developers and privacy-conscious users. It records a site's HTTP requests, finds personal data in them and scores the risk, all inside your browser.
+
+![Site safety check showing a verdict, risk score and a suspicious link](docs/safety-check.png)
 
 ## Features
 
-- **Request Inspector** — live per-tab request list with method, status, URL, and PII badges
-- **PII Detection** — scans request/response bodies and headers for emails, credit cards, SSNs, JWTs, API keys, and more
-- **Risk Scoring** — per-site risk score (0–100) based on PII severity, shown as a color-coded ring
-- **Site Safety Check** — detects phishing indicators, suspicious TLDs, dangerous links, and missing HTTPS
-- **Headers Analyzer** — audits security headers (CSP, HSTS, X-Frame-Options, etc.), CORS config, and cookie attributes
-- **Performance Monitor** — request counts, data transferred, method breakdown, status code buckets
-- **Console Log Viewer** — live console error/warn/info/log capture from the active tab
-- **API Tester** — replay any captured request, edit headers/body, view response with timing; copy as cURL or fetch()
-- **Dashboard** — full-page history across all sites with filters, PII section, export (JSON/CSV/PDF), and allowlist management
+- **Request inspector**: live list of a site's requests, with search, type filters and copy as cURL
+- **PII detection**: checks request bodies and headers for emails, credit cards, SSNs, JWTs, API keys and more
+- **Site safety check**: a 0-100 risk score based on the personal data found, plus warnings for missing HTTPS, suspicious domains and risky links
+- **Page metadata**: title, description, canonical URL, Open Graph and Twitter Card tags
+- **Page health**: DOM size and depth, images without alt text and buttons without a name
+- **API tester**: replay a captured request, edit it and see the response and timing
+- **Dashboard**: the same tools for a site in a full-size tab
 
 ## Tech Stack
 
@@ -23,12 +23,15 @@ A Manifest V3 browser extension for developers and privacy-conscious users. Inte
 - **React + Vite** — popup and dashboard UI
 - **TypeScript** — strict mode throughout
 - **IndexedDB** (via `idb`) — local request history storage
-- **pdf-lib** — PDF export, no external calls
+- **pdf-lib** — PDF report generation
 - **fast-check + vitest** — property-based and unit tests
 
 ## Status
 
-Early version (0.1.0). The Meta and Health tabs currently show sample data, not results from the page.
+Early version (0.1.0). Known gaps:
+
+- The switches in the Settings tab are saved but don't change behaviour yet.
+- JSON, CSV and PDF export is written and tested, but has no button in the interface yet.
 
 ## Getting Started
 
@@ -72,16 +75,17 @@ src/
   background/       # Service worker — request interception pipeline
     index.ts
     filterLogic.ts  # Pure shouldProcessRequest() — testable
-  content/          # Content script — console capture + link scanning
-    index.ts
+  content/          # Content script — reads page metadata, health and links
+    index.tsx
+    pageInfo.ts
   popup/            # Popup UI (React)
     App.tsx
     index.tsx
   dashboard/        # Dashboard UI (React)
     App.tsx
     index.tsx
-  components/
-    RequestDetailPanel.tsx
+  components/       # One component per tab
+  siteSafety.ts     # Pure site verdict and warnings
   piiDetector.ts    # Pure PII detection — regex + Luhn
   riskScorer.ts     # Pure risk score computation
   storage.ts        # IndexedDB layer
@@ -105,13 +109,13 @@ vite.config.ts
 | `webRequest` | Intercept HTTP requests |
 | `storage` | Persist preferences and risk scores |
 | `tabs` | Get current tab URL for popup |
-| `downloads` | Trigger report file downloads |
+| `downloads` | Reserved for report downloads |
 | `alarms` | Daily retention pruning |
 | `<all_urls>` | Monitor requests from any site |
 
 ## Privacy
 
-Captured data stays in your browser: no telemetry and no remote backend. The extension makes outside requests in two cases: when you replay a request in the API Tester, and to load a sample preview image in the Meta tab.
+Captured data stays in your browser: no telemetry and no remote backend. The extension only sends a request itself when you use the API Tester. Captured requests, including their bodies, are stored locally for up to 30 days.
 
 ## License
 

@@ -1,6 +1,8 @@
 // Content script - Background tasks only (console capture, metadata extraction)
 // UI widget has been removed as per user request.
 
+import { readPageHealth, readPageMeta } from './pageInfo';
+
 // ── Console log capture ───────────────────────────────────────────────────────
 
 interface LogEntry {
@@ -53,16 +55,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
 
   if (message.type === 'GET_PAGE_META') {
-    const meta: any = {
-      title: document.title,
-      description: document.querySelector('meta[name="description"]')?.getAttribute('content'),
-      keywords: document.querySelector('meta[name="keywords"]')?.getAttribute('content'),
-      ogTitle: document.querySelector('meta[property="og:title"]')?.getAttribute('content'),
-      ogDescription: document.querySelector('meta[property="og:description"]')?.getAttribute('content'),
-      ogImage: document.querySelector('meta[property="og:image"]')?.getAttribute('content'),
-      canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
-    };
-    sendResponse(meta);
+    sendResponse(readPageMeta(document));
     return true;
   }
 
@@ -94,22 +87,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
 
   if (message.type === 'GET_HEALTH') {
-    const all = document.querySelectorAll('*');
-    let maxDepth = 0;
-    const getDepth = (el: Element, depth: number): number => {
-      maxDepth = Math.max(maxDepth, depth);
-      if (el.children.length > 0) {
-        Array.from(el.children).forEach(c => getDepth(c, depth + 1));
-      }
-      return maxDepth;
-    };
-    getDepth(document.body, 1);
-    
-    sendResponse({
-      totalElements: all.length,
-      maxDepth: maxDepth,
-      accessibilityIssues: document.querySelectorAll('img:not([alt])').length + document.querySelectorAll('button:not([aria-label]):not([title])').length
-    });
+    sendResponse(readPageHealth(document));
     return true;
   }
 });

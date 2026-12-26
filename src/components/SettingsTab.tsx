@@ -69,7 +69,7 @@ export const SettingsTab = () => {
   return (
     <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
       <h2 style={{ fontSize: '24px', fontWeight: 800, marginBottom: '8px' }}>Preferences</h2>
-      <p style={{ color: 'var(--text-secondary)', marginBottom: '16px' }}>Customize DevSphere to fit your development workflow. No server sync, all data stays local.</p>
+      <p style={{ color: 'var(--text-secondary)', marginBottom: '16px' }}>Customize NetSpy to fit your development workflow. No server sync, all data stays local.</p>
 
       <div className="glass-card" style={{ padding: '0' }}>
          {menuItems.map((item, i) => (

@@ -1,17 +1,6 @@
-// No-op
+import type { PageMeta } from '../types';
 
-interface SEO {
-  title?: string;
-  description?: string;
-  keywords?: string;
-  ogTitle?: string;
-  ogDescription?: string;
-  ogImage?: string;
-  twitterCard?: string;
-  canonical?: string;
-}
-
-export const MetaTab = ({ seo }: { seo: SEO }) => {
+export const MetaTab = ({ seo }: { seo: PageMeta }) => {
   const metaItems = [
     { label: 'Document Title', value: seo.title, icon: '🏷️' },
     { label: 'Meta Description', value: seo.description, icon: '📝' },

@@ -65,6 +65,23 @@ export interface RequestRecord {
   tabId?: number;
 }
 
+export interface PageMeta {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  canonical?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  twitterCard?: string;
+}
+
+export interface PageHealth {
+  totalElements: number;
+  maxDepth: number;
+  imagesWithoutAlt: number;
+  unnamedButtons: number;
+}
+
 export interface Preferences {
   globalMonitoringEnabled: boolean;
   disabledSites: string[];

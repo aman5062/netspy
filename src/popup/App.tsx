@@ -2,15 +2,14 @@ import { useEffect, useState } from 'react';
 import type { RequestRecord, Preferences } from '../types';
 import { getRecordsByOrigin } from '../storage';
 import { getPreferences } from '../preferences';
+import { getTargetTab } from '../targetTab';
 
 // New Components
 import { Shell } from '../components/Shell';
 import { NetworkTab } from '../components/NetworkTab';
-import { SafetyTab } from '../components/SafetyTab';
 import { ResourceTab } from '../components/ResourceTab';
-import { MetaTab } from '../components/MetaTab';
 import { TesterTab } from '../components/TesterTab';
-import { HealthTab } from '../components/HealthTab';
+import { PageHealthTab, PageMetaTab, PageSafetyTab } from '../components/PageTabs';
 import { SettingsTab } from '../components/SettingsTab';
 
 export default function App() {
@@ -30,9 +29,9 @@ export default function App() {
   useEffect(() => {
     const init = async () => {
       try {
-        const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-        if (tabs[0]?.url) {
-          const u = new URL(tabs[0].url);
+        const tab = await getTargetTab();
+        if (tab?.url) {
+          const u = new URL(tab.url);
           setOrigin(u.origin);
           const recs = await getRecordsByOrigin(u.origin);
           setRecords(recs);
@@ -76,12 +75,7 @@ export default function App() {
       )}
       
       {activeTab === 'safety' && (
-        <SafetyTab 
-          verdict={records.some(r => r.piiFindings.length > 5) ? 'dangerous' : records.length > 15 ? 'suspicious' : 'safe'}
-          score={Math.min(100, Math.max(0, 100 - records.length))}
-          piiFindings={records.reduce((acc, r) => acc + r.piiFindings.length, 0)}
-          phishingFlags={[]}
-        />
+        <PageSafetyTab origin={origin} records={records} />
       )}
 
       {activeTab === 'resources' && (
@@ -98,26 +92,13 @@ export default function App() {
       )}
 
       {activeTab === 'meta' && (
-        <MetaTab 
-          seo={{
-            title: origin.replace(/https?:\/\/(www\.)?/, ''),
-            description: "DevSphere analysis for " + origin,
-            ogTitle: "DevSphere Protected Origin",
-            ogImage: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=200&h=200"
-          }}
-        />
+        <PageMetaTab origin={origin} />
       )}
 
       {activeTab === 'tester' && <TesterTab prefill={prefill} />}
 
       {activeTab === 'health' && (
-        <HealthTab 
-          metrics={{
-            totalElements: 452,
-            maxDepth: 12,
-            accessibilityIssues: 3
-          }}
-        />
+        <PageHealthTab origin={origin} />
       )}
 
       {activeTab === 'settings' && <SettingsTab />}
