@@ -1,5 +1,8 @@
 # NetSpy — Browser Network Privacy Monitor
 
+[![CI](https://github.com/aman5062/netspy/actions/workflows/ci.yml/badge.svg)](https://github.com/aman5062/netspy/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A Manifest V3 browser extension for developers and privacy-conscious users. Intercepts all HTTP requests, detects PII in payloads, scores site risk, and provides a full developer toolkit — all client-side, no external backend.
 
 ## Features
@@ -22,6 +25,10 @@ A Manifest V3 browser extension for developers and privacy-conscious users. Inte
 - **IndexedDB** (via `idb`) — local request history storage
 - **pdf-lib** — PDF export, no external calls
 - **fast-check + vitest** — property-based and unit tests
+
+## Status
+
+Early version (0.1.0). The Meta and Health tabs currently show sample data, not results from the page.
 
 ## Getting Started
 
@@ -104,8 +111,8 @@ vite.config.ts
 
 ## Privacy
 
-All data stays in your browser. No telemetry, no external API calls, no remote backend. The extension itself never makes outbound network requests.
+Captured data stays in your browser: no telemetry and no remote backend. The extension makes outside requests in two cases: when you replay a request in the API Tester, and to load a sample preview image in the Meta tab.
 
 ## License
 
-MIT
+[MIT](LICENSE)
